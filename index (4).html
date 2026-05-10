@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Storia dell'intelligenza artificiale: dalla macchina di Turing ai sistemi generativi, agentici e scientifici. Elaborato didattico aggiornato ad aprile 2026.">
+<title>Storia dell'Intelligenza Artificiale — Dalla macchina di Turing ai sistemi generativi</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=JetBrains+Mono:wght@300;400;500;700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  /* ========= RESET & BASE ========= */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0908;
+    --bg-elev: #14110f;
+    --bg-paper: #f4ede0;
+    --ink: #ebe6dc;
+    --ink-dim: #8b8478;
+    --ink-paper: #1a1612;
+    --accent: #d4602a;       /* ambra bruciata */
+    --accent-2: #e8b04a;     /* oro */
+    --accent-3: #6b8e7f;     /* verde-grigio */
+    --line: rgba(235, 230, 220, 0.12);
+    --line-strong: rgba(235, 230, 220, 0.3);
+    --max-w: 1280px;
+    --serif: 'Fraunces', Georgia, serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter Tight', system-ui, sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.65;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Grain overlay globale */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.06;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  ::selection { background: var(--accent); color: var(--bg); }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 4px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 2000;
+    padding: 10px 14px;
+    background: var(--accent-2);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transform: translateY(-180%);
+    transition: transform 0.2s ease;
+  }
+
+  .skip-link:focus-visible { transform: translateY(0); }
+
+  /* ========= NAVIGAZIONE ========= */
+  nav.topnav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 18px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(10, 9, 8, 0.7);
+    border-bottom: 1px solid var(--line);
+    transition: transform 0.4s ease;
+  }
+  nav.topnav.hidden { transform: translateY(-100%); }
+  nav .logo {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  nav .logo strong { color: var(--accent); }
+
+  @media (max-width: 720px) {
+    nav.topnav {
+      padding: 14px 20px;
+    }
+    nav .logo { font-size: 10px; letter-spacing: 0.15em; }
+  }
+
+  /* ========= HERO ========= */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 120px 32px 80px;
+  }
+
+  @media (max-width: 720px) {
+    .hero { padding-top: 130px; padding-bottom: 60px; }
+  }
+
+  #neural-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    opacity: 0.55;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .hero-meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-meta::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(48px, 9vw, 132px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-bottom: 32px;
+    font-variation-settings: "opsz" 144;
+  }
+  .hero h1 .em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent-2);
+  }
+  .hero h1 .word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(40px);
+    animation: wordReveal 0.9s forwards;
+  }
+
+  @keyframes wordReveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-sub {
+    font-family: var(--sans);
+    font-size: clamp(16px, 1.6vw, 22px);
+    font-weight: 400;
+    color: var(--ink-dim);
+    max-width: 640px;
+    line-height: 1.5;
+    margin-bottom: 48px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.9s 1.4s forwards;
+  }
+
+  .hero-footer {
+    display: flex;
+    gap: 60px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+    opacity: 0;
+    animation: fadeUp 0.9s 1.7s forwards;
+  }
+  .hero-footer span strong {
+    display: block;
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-transform: none;
+    margin-bottom: 4px;
+  }
+
+  /* Scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    z-index: 2;
+    animation: bob 2s ease-in-out infinite;
+  }
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 30px;
+    background: linear-gradient(to bottom, var(--ink-dim), transparent);
+    margin: 12px auto 0;
+  }
+  @keyframes bob {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 8px); }
+  }
+
+  /* ========= TESI ========= */
+  .thesis {
+    padding: 140px 32px;
+    background: var(--bg-elev);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .thesis-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .thesis-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+  }
+  .thesis blockquote {
+    font-family: var(--serif);
+    font-size: clamp(24px, 3.5vw, 44px);
+    font-weight: 300;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .thesis blockquote .accent { color: var(--accent-2); font-style: italic; }
+
+  /* ========= SEZIONI ========= */
+  section.chapter {
+    padding: 120px 32px;
+    max-width: var(--max-w);
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .chapter-header {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 40px;
+    align-items: baseline;
+    margin-bottom: 60px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .chapter-num {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+  }
+  .chapter h2 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(32px, 4.5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .chapter h2 em { color: var(--accent-2); font-weight: 400; }
+
+  .chapter-body {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 40px;
+  }
+  .chapter-body .meta {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    line-height: 1.8;
+    position: sticky;
+    top: 100px;
+    height: fit-content;
+  }
+  .chapter-body .meta span {
+    display: block;
+    color: var(--accent);
+    margin-top: 4px;
+    margin-bottom: 16px;
+  }
+
+  .chapter-body .prose {
+    max-width: 720px;
+    font-size: 19px;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+  .chapter-body .prose p {
+    margin-bottom: 24px;
+  }
+  .chapter-body .prose p:first-child::first-letter {
+    font-family: var(--serif);
+    font-size: 5em;
+    float: left;
+    line-height: 0.85;
+    margin: 8px 12px 0 -4px;
+    color: var(--accent);
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  .chapter-body .prose strong { color: var(--accent-2); font-weight: 600; }
+  .chapter-body .prose em { color: var(--accent-2); }
+
+  .pullquote {
+    border-left: 2px solid var(--accent);
+    padding: 20px 0 20px 32px;
+    margin: 40px 0;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  @media (max-width: 860px) {
+    .chapter-header, .chapter-body {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .chapter-body .meta { position: static; }
+    .chapter-body .prose p:first-child::first-letter {
+      font-size: 4em;
+    }
+  }
+
+  /* ========= TIMELINE INTERATTIVA ========= */
+  .timeline-section {
+    padding: 140px 32px;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-elev) 50%, var(--bg) 100%);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .timeline-inner { max-width: var(--max-w); margin: 0 auto; }
+  .timeline-header {
+    margin-bottom: 80px;
+    text-align: center;
+  }
+  .timeline-header .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .timeline-header h2 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(36px, 5vw, 64px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .timeline {
+    position: relative;
+    padding: 40px 0;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom,
+      transparent 0%,
+      var(--line-strong) 5%,
+      var(--line-strong) 95%,
+      transparent 100%);
+    transform: translateX(-50%);
+  }
+  .timeline::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 1px;
+    height: 0;
+    background: linear-gradient(to bottom, var(--accent), var(--accent-2));
+    transform: translateX(-50%);
+    transition: height 0.1s linear;
+    z-index: 1;
+    box-shadow: 0 0 20px var(--accent);
+  }
+
+  .tl-event {
+    position: relative;
+    width: 50%;
+    padding: 30px 60px;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.7s ease;
+  }
+  .tl-event.visible { opacity: 1; transform: translateY(0); }
+
+  .tl-event:nth-child(odd) {
+    margin-left: 0;
+    padding-right: 80px;
+    text-align: right;
+  }
+  .tl-event:nth-child(even) {
+    margin-left: 50%;
+    padding-left: 80px;
+  }
+
+  .tl-event::before {
+    content: '';
+    position: absolute;
+    top: 42px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    z-index: 2;
+    transition: transform 0.4s, background 0.4s, box-shadow 0.4s;
+  }
+  .tl-event:nth-child(odd)::before { right: -7px; }
+  .tl-event:nth-child(even)::before { left: -7px; }
+
+  .tl-event:hover::before {
+    transform: scale(1.6);
+    background: var(--accent);
+    box-shadow: 0 0 24px var(--accent);
+  }
+
+  .tl-year {
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .tl-title {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    letter-spacing: -0.01em;
+  }
+  .tl-desc {
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--ink-dim);
+    line-height: 1.55;
+  }
+
+  @media (max-width: 860px) {
+    .timeline::before { left: 24px; }
+    .timeline::after { left: 24px; }
+    .tl-event,
+    .tl-event:nth-child(odd),
+    .tl-event:nth-child(even) {
+      width: 100%;
+      margin-left: 0;
+      padding: 20px 20px 20px 60px;
+      text-align: left;
+    }
+    .tl-event:nth-child(odd)::before,
+    .tl-event:nth-child(even)::before {
+      left: 17px;
+    }
+  }
+
+  /* ========= PARADIGMI (cards) ========= */
+  .paradigms {
+    padding: 140px 32px;
+    max-width: var(--max-w);
+    margin: 0 auto;
+  }
+  .paradigms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .pcard {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s ease, border-color 0.4s ease;
+  }
+  .pcard::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s ease;
+  }
+  .pcard:hover {
+    transform: translateY(-4px);
+    border-color: var(--line-strong);
+  }
+  .pcard:hover::before { transform: scaleX(1); }
+
+  .pcard-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .pcard h3 {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+  .pcard p {
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--ink-dim);
+    line-height: 1.6;
+    margin-bottom: 12px;
+  }
+  .pcard .examples {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--accent-2);
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    text-transform: uppercase;
+  }
+
+  /* ========= TURING TEST DEMO ========= */
+  .turing-demo {
+    padding: 140px 32px;
+    background: var(--bg-paper);
+    color: var(--ink-paper);
+  }
+  .turing-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .turing-demo .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .turing-demo h2 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(32px, 4.5vw, 56px);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    margin-bottom: 24px;
+  }
+  .turing-demo h2 em { font-style: italic; color: var(--accent); }
+  .turing-demo > .turing-inner > p {
+    font-size: 19px;
+    line-height: 1.7;
+    color: #4a4540;
+    margin-bottom: 48px;
+    max-width: 640px;
+  }
+  /* Terminal vintage CRT */
+  .terminal {
+    background: #0d0d0a;
+    border: 1px solid #2a2620;
+    box-shadow:
+      8px 8px 0 var(--ink-paper),
+      inset 0 0 60px rgba(232, 176, 74, 0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .terminal::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0) 0px,
+      rgba(0,0,0,0) 2px,
+      rgba(255, 200, 100, 0.025) 3px,
+      rgba(0,0,0,0) 4px
+    );
+    z-index: 2;
+  }
+  .terminal-bar {
+    background: #1a1612;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #2a2620;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #9c9385;
+  }
+  .terminal-bar .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .terminal-bar .dots span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #3a342c;
+  }
+  .terminal-bar .title {
+    flex: 1;
+    text-align: center;
+    color: #b3a891;
+  }
+  .terminal-bar .badge {
+    color: var(--accent);
+  }
+
+  .chat-window {
+    background: #0d0d0a;
+    padding: 18px 20px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    line-height: 1.55;
+    height: 320px;
+    overflow-y: auto;
+    color: #e8d9b8;
+    position: relative;
+  }
+  .chat-window::-webkit-scrollbar { width: 4px; }
+  .chat-window::-webkit-scrollbar-track { background: #1a1612; }
+  .chat-window::-webkit-scrollbar-thumb { background: #3a342c; }
+
+  .msg {
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: msgIn 0.3s forwards;
+    word-wrap: break-word;
+  }
+  @keyframes msgIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .msg .who {
+    font-weight: 700;
+    margin-right: 6px;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  .msg.eliza .who { color: var(--accent); }
+  .msg.user .who { color: var(--accent-3); }
+  .msg.system {
+    color: #9c9385;
+    font-style: italic;
+    font-size: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #2a2620;
+  }
+
+  /* Cursore lampeggiante per typing in corso */
+  .cursor::after {
+    content: '▊';
+    color: var(--accent);
+    animation: blink 1s step-end infinite;
+    margin-left: 1px;
+  }
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+  }
+
+  .typing-dots {
+    color: var(--accent);
+    letter-spacing: 0.2em;
+  }
+
+  .chat-suggestions {
+    padding: 10px 16px 14px;
+    background: #0d0d0a;
+    border-top: 1px solid #2a2620;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .chat-suggestions .label-mini {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #9c9385;
+    width: 100%;
+    margin-bottom: 4px;
+  }
+  .suggestion {
+    background: transparent;
+    border: 1px solid #2a2620;
+    color: #c4b896;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 10px;
+    cursor: pointer;
+    transition: all 0.25s;
+    border-radius: 2px;
+  }
+  .suggestion:hover,
+  .suggestion:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(212, 96, 42, 0.08);
+  }
+
+  .chat-input-row {
+    display: flex;
+    background: #0d0d0a;
+    border-top: 1px solid #2a2620;
+    padding: 0;
+  }
+  .chat-input-row .prompt-marker {
+    padding: 14px 4px 14px 16px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--accent);
+    user-select: none;
+  }
+  .chat-input-row input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 14px 8px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: #e8d9b8;
+    outline: none;
+    caret-color: var(--accent);
+  }
+  .chat-input-row input:focus-visible {
+    outline: 2px solid var(--accent-2);
+    outline-offset: -4px;
+  }
+  .chat-input-row input::placeholder {
+    color: #8a8273;
+  }
+  .chat-input-row button {
+    background: transparent;
+    color: var(--accent);
+    border: none;
+    border-left: 1px solid #2a2620;
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  .chat-input-row button:hover,
+  .chat-input-row button:focus-visible {
+    background: rgba(212, 96, 42, 0.12);
+  }
+  .chat-input-row button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  .chat-input-row button:active { background: rgba(212, 96, 42, 0.25); }
+
+  .turing-note {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #8a8273;
+    margin-top: 18px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .turing-note .meta-status {
+    color: var(--accent);
+  }
+  .turing-note .meta-status::before {
+    content: '●';
+    margin-right: 6px;
+    animation: pulse-dot 2s ease-in-out infinite;
+    display: inline-block;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @media (max-width: 720px) {
+    .terminal { box-shadow: 4px 4px 0 var(--ink-paper); }
+    .chat-window { height: 280px; font-size: 12.5px; }
+    .terminal-bar .title { display: none; }
+  }
+
+  /* ========= APPLICAZIONI ========= */
+  .applications {
+    padding: 140px 32px;
+    max-width: var(--max-w);
+    margin: 0 auto;
+  }
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    margin-top: 60px;
+  }
+  .app-cell {
+    background: var(--bg);
+    padding: 40px 28px;
+    transition: background 0.4s ease;
+    cursor: default;
+  }
+  .app-cell:hover { background: var(--bg-elev); }
+  .app-cell .icon {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 20px;
+    color: var(--accent);
+  }
+  .app-cell h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+  }
+  .app-cell p {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.55;
+  }
+
+  /* ========= GOVERNANCE ========= */
+  .governance {
+    padding: 140px 32px;
+    background: var(--bg-elev);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .governance-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .governance-inner { grid-template-columns: 1fr; gap: 40px; }
+  }
+  .governance h2 {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(32px, 4.5vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+  }
+  .governance h2 em { color: var(--accent-2); }
+  .governance p {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--ink-dim);
+    margin-bottom: 16px;
+  }
+  .governance .frameworks {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .fw-item {
+    border-left: 2px solid var(--accent);
+    padding: 12px 0 12px 24px;
+  }
+  .fw-item .yr {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .fw-item .name {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+  .fw-item .desc {
+    font-family: var(--sans);
+    font-size: 14px;
+    color: var(--ink-dim);
+    line-height: 1.5;
+  }
+
+  /* ========= CONCLUSIONE ========= */
+  .closing {
+    padding: 180px 32px;
+    text-align: center;
+  }
+  .closing-inner { max-width: 900px; margin: 0 auto; }
+  .closing .label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 32px;
+  }
+  .closing blockquote {
+    font-family: var(--serif);
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 300;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-style: italic;
+  }
+  .closing blockquote .em-accent { color: var(--accent-2); }
+
+  /* ========= FOOTER ========= */
+  footer {
+    background: #050403;
+    padding: 80px 32px 40px;
+    border-top: 1px solid var(--line);
+  }
+  .footer-inner {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px;
+    margin-bottom: 60px;
+  }
+  @media (max-width: 720px) {
+    .footer-inner { grid-template-columns: 1fr; gap: 40px; }
+  }
+  footer h2 {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+  footer p, footer li {
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.6;
+  }
+  footer ul { list-style: none; }
+  footer li { margin-bottom: 8px; }
+  footer a {
+    color: var(--ink-dim);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color 0.3s, border-color 0.3s;
+  }
+  footer a:hover { color: var(--accent-2); border-color: var(--accent-2); }
+
+  .footer-bottom {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding-top: 30px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  /* ========= REVEAL ON SCROLL ========= */
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  html.reveal-ready .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  html.reveal-ready .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ========= SISTEMA A PAGINE ========= */
+  main#contenuto { position: relative; z-index: 1; }
+
+  /* Fallback senza JS: tutte le pagine visibili (scroll continuo) */
+  .page {
+    display: block;
+    min-height: 100vh;
+    position: relative;
+  }
+  /* Con JS attivo: solo la pagina .active è visibile */
+  html.js-pages-ready .page { display: none; }
+  html.js-pages-ready .page.active {
+    display: block;
+    animation: pageIn 0.45s ease both;
+  }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Le pagine non attive non animano i loro .reveal */
+  html.reveal-ready .page:not(.active) .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  /* Senza JS, hamburger e progress-rail non funzionerebbero: nascondili */
+  html:not(.js-pages-ready) #menu-overlay,
+  html:not(.js-pages-ready) .progress-rail,
+  html:not(.js-pages-ready) #page-counter,
+  html:not(.js-pages-ready) #menu-toggle,
+  html:not(.js-pages-ready) .page-pager { display: none; }
+
+  /* ========= TOPNAV: HAMBURGER + COUNTER ========= */
+  .topnav-meta {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .page-counter {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .page-counter strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .menu-toggle {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 32px;
+    height: 28px;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .menu-toggle .hb {
+    height: 1.5px;
+    width: 100%;
+    background: var(--ink);
+    transition: transform 0.3s ease, opacity 0.3s ease, background 0.3s;
+  }
+  .menu-toggle:hover .hb,
+  .menu-toggle:focus-visible .hb { background: var(--accent-2); }
+  .menu-toggle[aria-expanded="true"] .hb:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] .hb:nth-child(2) { opacity: 0; }
+  .menu-toggle[aria-expanded="true"] .hb:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+  /* ========= MENU OVERLAY ========= */
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(10, 9, 8, 0.97);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.35s ease, visibility 0.35s;
+    overflow-y: auto;
+    padding: 80px 32px 60px;
+  }
+  .menu-overlay[data-open="true"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .menu-inner {
+    width: 100%;
+    max-width: 880px;
+  }
+  .menu-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .menu-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .menu-close {
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 10px;
+    transition: color 0.25s, transform 0.35s;
+  }
+  .menu-close:hover,
+  .menu-close:focus-visible {
+    color: var(--accent-2);
+    transform: rotate(90deg);
+  }
+  .menu-list {
+    list-style: none;
+  }
+  .menu-list li {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .menu-overlay[data-open="true"] .menu-list li {
+    animation: menuItemIn 0.45s ease forwards;
+  }
+  @keyframes menuItemIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .menu-list a {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    gap: 24px;
+    align-items: baseline;
+    padding: 14px 4px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--serif);
+    font-size: clamp(26px, 4.5vw, 48px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink-dim);
+    text-decoration: none;
+    transition: color 0.25s ease, padding-left 0.25s ease, background 0.25s ease;
+  }
+  .menu-list a:hover,
+  .menu-list a:focus-visible {
+    color: var(--accent-2);
+    padding-left: 16px;
+    background: rgba(232, 176, 74, 0.04);
+  }
+  .menu-list a.is-current { color: var(--accent); }
+  .menu-list .n {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    align-self: start;
+    padding-top: 0.55em;
+  }
+  .menu-list .t { display: block; }
+
+  @media (max-width: 720px) {
+    .menu-overlay { padding: 80px 20px 40px; }
+    .menu-list a { grid-template-columns: 50px 1fr; gap: 14px; padding: 12px 2px; }
+    .menu-head { margin-bottom: 20px; }
+  }
+
+  /* ========= COSTELLAZIONE DI SFONDO ========= */
+  #constellation-bg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.10;
+    transition: opacity 0.6s ease;
+  }
+  body[data-current-page="inizio"] #constellation-bg { opacity: 0; }
+
+  /* ========= ORNAMENTI ANGOLARI ========= */
+  .page-ornament {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    color: var(--accent-2);
+    opacity: 0.40;
+    pointer-events: none;
+  }
+  .page-ornament--tl { top: 96px; left: 28px; }
+  .page-ornament--br { bottom: 28px; right: 28px; transform: rotate(180deg); }
+  @media (max-width: 720px) {
+    .page-ornament { width: 36px; height: 36px; opacity: 0.30; }
+    .page-ornament--tl { top: 130px; left: 14px; }
+    .page-ornament--br { bottom: 14px; right: 14px; }
+  }
+
+  /* ========= PROGRESS RAIL (laterale destra) ========= */
+  .progress-rail {
+    position: fixed;
+    top: 50%;
+    right: 18px;
+    transform: translateY(-50%);
+    z-index: 50;
+    pointer-events: none;
+  }
+  .progress-rail ol {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .progress-rail li {
+    pointer-events: auto;
+  }
+  .progress-rail button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    padding: 4px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+  .progress-rail .lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    opacity: 0;
+    transform: translateX(8px);
+    transition: opacity 0.25s, transform 0.25s, color 0.25s;
+    white-space: nowrap;
+  }
+  .progress-rail .dot {
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--ink-dim);
+    border-radius: 50%;
+    transition: background 0.3s, border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+    flex-shrink: 0;
+  }
+  .progress-rail button:hover .dot,
+  .progress-rail button:focus-visible .dot { border-color: var(--accent-2); }
+  .progress-rail button:hover .lbl,
+  .progress-rail button:focus-visible .lbl {
+    opacity: 1;
+    transform: translateX(0);
+    color: var(--accent-2);
+  }
+  .progress-rail li.active .dot {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: scale(1.5);
+    box-shadow: 0 0 10px var(--accent);
+  }
+  .progress-rail li.active .lbl { color: var(--accent); }
+  @media (max-width: 860px) {
+    .progress-rail { display: none; }
+  }
+
+  /* ========= PAGER PREV / NEXT ========= */
+  .page-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    max-width: var(--max-w);
+    margin: 80px auto 0;
+    padding: 32px 32px 40px;
+    border-top: 1px solid var(--line);
+  }
+  .page-pager a {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0;
+    color: var(--ink-dim);
+    text-decoration: none;
+    transition: color 0.25s;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .pager-next { justify-items: end; text-align: right; }
+  .page-pager a:hover,
+  .page-pager a:focus-visible { color: var(--accent-2); }
+  .pager-prev:hover .pager-arrow,
+  .pager-prev:focus-visible .pager-arrow { transform: translateX(-4px); }
+  .pager-next:hover .pager-arrow,
+  .pager-next:focus-visible .pager-arrow { transform: translateX(4px); }
+  .pager-name {
+    font-family: var(--serif);
+    font-size: 20px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-transform: none;
+    font-weight: 400;
+    line-height: 1.25;
+    transition: color 0.25s;
+  }
+  .page-pager a:hover .pager-name,
+  .page-pager a:focus-visible .pager-name { color: var(--accent-2); }
+  .pager-arrow {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--accent);
+    transition: transform 0.25s ease;
+    display: inline-block;
+  }
+  .pager-meta { display: block; }
+  .pager-prev:not([href]),
+  .pager-next:not([href]) { visibility: hidden; }
+  @media (max-width: 720px) {
+    .page-pager { grid-template-columns: 1fr; gap: 14px; padding: 24px 20px 30px; margin-top: 60px; }
+    .pager-next { text-align: left; justify-items: start; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    #neural-canvas { opacity: 0.22; }
+    #constellation-bg { opacity: 0.12; }
+    html.reveal-ready .reveal {
+      opacity: 1;
+      transform: none;
+    }
+    .page.active { animation: none; }
+    .menu-overlay[data-open="true"] .menu-list li {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#contenuto">Salta al contenuto</a>
+
+<!-- ============ NAVIGAZIONE ============ -->
+<nav class="topnav" id="topnav">
+  <div class="logo">A.I. <strong>Storia</strong> / 1936—2026</div>
+  <div class="topnav-meta">
+    <span class="page-counter" id="page-counter" aria-live="polite" aria-atomic="true">
+      <strong>01</strong>&nbsp;/&nbsp;08
+    </span>
+    <button type="button" id="menu-toggle" class="menu-toggle"
+            aria-expanded="false" aria-controls="menu-overlay" aria-label="Apri indice delle sezioni">
+      <span class="hb" aria-hidden="true"></span>
+      <span class="hb" aria-hidden="true"></span>
+      <span class="hb" aria-hidden="true"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============ MENU OVERLAY ============ -->
+<nav id="menu-overlay" class="menu-overlay" aria-label="Indice delle sezioni" aria-hidden="true">
+  <div class="menu-inner">
+    <div class="menu-head">
+      <span class="menu-label">Indice · 8 sezioni</span>
+      <button type="button" class="menu-close" aria-label="Chiudi indice">×</button>
+    </div>
+    <ol class="menu-list" id="menu-list">
+      <li><a href="#inizio"        data-target="inizio"><span class="n">01</span><span class="t">Inizio</span></a></li>
+      <li><a href="#tesi"          data-target="tesi"><span class="n">02</span><span class="t">Tesi &amp; Definizione</span></a></li>
+      <li><a href="#turing"        data-target="turing"><span class="n">03</span><span class="t">Turing &amp; ELIZA</span></a></li>
+      <li><a href="#dartmouth"     data-target="dartmouth"><span class="n">04</span><span class="t">Dartmouth &amp; Cronologia</span></a></li>
+      <li><a href="#paradigmi"     data-target="paradigmi"><span class="n">05</span><span class="t">Paradigmi</span></a></li>
+      <li><a href="#applicazioni"  data-target="applicazioni"><span class="n">06</span><span class="t">Applicazioni</span></a></li>
+      <li><a href="#governance"    data-target="governance"><span class="n">07</span><span class="t">Governance</span></a></li>
+      <li><a href="#conclusione"   data-target="conclusione"><span class="n">08</span><span class="t">Conclusione</span></a></li>
+    </ol>
+  </div>
+</nav>
+
+<!-- ============ COSTELLAZIONE DI SFONDO ============ -->
+<canvas id="constellation-bg" aria-hidden="true"></canvas>
+
+<!-- ============ INDICATORE PROGRESSO LATERALE ============ -->
+<aside class="progress-rail" aria-label="Indicatore di sezione" id="progress-rail">
+  <ol>
+    <li data-target="inizio"><button type="button" data-target="inizio"><span class="lbl">Inizio</span><span class="dot" aria-hidden="true"></span></button></li>
+    <li data-target="tesi"><button type="button" data-target="tesi"><span class="lbl">Tesi &amp; Definizione</span><span class="dot" aria-hidden="true"></span></button></li>
+    <li data-target="turing"><button type="button" data-target="turing"><span class="lbl">Turing &amp; ELIZA</span><span class="dot" aria-hidden="true"></span></button></li>
+    <li data-target="dartmouth"><button type="button" data-target="dartmouth"><span class="lbl">Dartmouth &amp; Cronologia</span><span class="dot" aria-hidden="true"></span></button></li>
+    <li data-target="paradigmi"><button type="button" data-target="paradigmi"><span class="lbl">Paradigmi</span><span class="dot" aria-hidden="true"></span></button></li>
+    <li data-target="applicazioni"><button type="button" data-target="applicazioni"><span class="lbl">Applicazioni</span><span class="dot" aria-hidden="true"></span></button></li>
+    <li data-target="governance"><button type="button" data-target="governance"><span class="lbl">Governance</span><span class="dot" aria-hidden="true"></span></button></li>
+    <li data-target="conclusione"><button type="button" data-target="conclusione"><span class="lbl">Conclusione</span><span class="dot" aria-hidden="true"></span></button></li>
+  </ol>
+</aside>
+
+<!-- ============ LIVE REGION ANNUNCI ============ -->
+<div role="status" aria-live="polite" aria-atomic="true" class="sr-only" id="page-announce"></div>
+
+<main id="contenuto" tabindex="-1">
+
+<!-- ============ PAGINA 01 · INIZIO ============ -->
+<article class="page" id="page-inizio" data-page="inizio" data-num="01">
+  <svg class="page-ornament page-ornament--tl" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+  <svg class="page-ornament page-ornament--br" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero">
+    <canvas id="neural-canvas" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <div class="hero-meta">Elaborato didattico · Aggiornato ad aprile 2026</div>
+      <h1>
+        <span class="word" style="animation-delay:0.3s">Storia</span>
+        <span class="word" style="animation-delay:0.45s">dell'</span>
+        <span class="word em" style="animation-delay:0.6s">intelligenza</span>
+        <br>
+        <span class="word em" style="animation-delay:0.75s">artificiale</span>
+      </h1>
+      <p class="hero-sub">
+        Dalla macchina di Turing ai sistemi generativi, agentici e scientifici.
+        Un secolo di idee diverse su che cosa significhi pensare con una macchina.
+      </p>
+      <div class="hero-footer">
+        <span><strong>1936</strong>Macchina di Turing</span>
+        <span><strong>1956</strong>Workshop di Dartmouth</span>
+        <span><strong>2017</strong>Architettura Transformer</span>
+        <span><strong>2026</strong>Applicazione generale AI Act</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="page-pager" aria-label="Navigazione tra sezioni">
+    <a class="pager-prev" aria-disabled="true">
+      <span class="pager-meta"><span class="pager-arrow">←</span> Precedente</span>
+      <span class="pager-name">—</span>
+    </a>
+    <a class="pager-next" href="#tesi" data-target="tesi">
+      <span class="pager-meta">Successiva <span class="pager-arrow">→</span></span>
+      <span class="pager-name">Tesi &amp; Definizione</span>
+    </a>
+  </nav>
+</article>
+
+<!-- ============ PAGINA 02 · TESI & DEFINIZIONE ============ -->
+<article class="page" id="page-tesi" data-page="tesi" data-num="02">
+  <svg class="page-ornament page-ornament--tl" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+  <svg class="page-ornament page-ornament--br" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+
+<!-- ============ TESI ============ -->
+<section class="thesis">
+  <div class="thesis-inner reveal">
+    <div class="thesis-label">Tesi guida</div>
+    <blockquote>
+      La storia dell'AI non è una linea retta verso macchine sempre più simili all'uomo,
+      ma <span class="accent">l'alternanza di paradigmi diversi</span>:
+      simboli, regole, dati, apprendimento, rappresentazioni distribuite,
+      modelli generativi e sistemi integrati nel mondo fisico e sociale.
+    </blockquote>
+  </div>
+</section>
+
+<!-- ============ CAPITOLO 1: DEFINIZIONE ============ -->
+<section class="chapter" id="definizione">
+  <div class="chapter-header reveal">
+    <div class="chapter-num">§ 01</div>
+    <h2>Che cosa intendiamo per <em>intelligenza artificiale</em></h2>
+  </div>
+  <div class="chapter-body">
+    <aside class="meta reveal">
+      Disciplina<span>Informatica + filosofia</span>
+      Origine<span>XX secolo</span>
+      Metodi<span>Logica, statistica, reti neurali</span>
+    </aside>
+    <div class="prose reveal">
+      <p>L'intelligenza artificiale studia come costruire sistemi capaci di svolgere compiti che, eseguiti da una persona, richiederebbero forme di intelligenza: ragionare, apprendere, riconoscere immagini, comprendere e generare linguaggio, pianificare azioni, decidere in condizioni di incertezza, interagire con un ambiente.</p>
+      <p>Una distinzione utile è quella tra <strong>AI forte</strong> e <strong>AI debole</strong>. La prima è l'ipotesi filosofica di una macchina dotata di intelligenza generale o coscienza. La seconda riguarda sistemi che svolgono compiti specifici in modo efficace, senza implicare comprensione umana. La maggior parte della storia pratica dell'AI riguarda questa seconda dimensione.</p>
+      <div class="pullquote">
+        Una calcolatrice non "pensa" come un matematico, ma svolge alcune operazioni meglio di lui.
+      </div>
+      <p>Un secondo asse fondamentale è il rapporto tra <em>conoscenza esplicita</em> e <em>apprendimento dai dati</em>. L'AI simbolica classica rappresentava il mondo con regole e relazioni logiche; il machine learning moderno fa emergere rappresentazioni da grandi insiemi di dati. Nessuno dei due approcci è autosufficiente, e molte linee di ricerca attuali cercano di integrarli.</p>
+    </div>
+  </div>
+</section>
+
+  <nav class="page-pager" aria-label="Navigazione tra sezioni">
+    <a class="pager-prev" href="#inizio" data-target="inizio">
+      <span class="pager-meta"><span class="pager-arrow">←</span> Precedente</span>
+      <span class="pager-name">Inizio</span>
+    </a>
+    <a class="pager-next" href="#turing" data-target="turing">
+      <span class="pager-meta">Successiva <span class="pager-arrow">→</span></span>
+      <span class="pager-name">Turing &amp; ELIZA</span>
+    </a>
+  </nav>
+</article>
+
+<!-- ============ PAGINA 03 · TURING & ELIZA ============ -->
+<article class="page" id="page-turing" data-page="turing" data-num="03">
+  <svg class="page-ornament page-ornament--tl" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+  <svg class="page-ornament page-ornament--br" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+
+<!-- ============ CAPITOLO 2: TURING ============ -->
+<section class="chapter" id="turing">
+  <div class="chapter-header reveal">
+    <div class="chapter-num">§ 02</div>
+    <h2>Turing e la <em>nascita teorica</em> della macchina intelligente</h2>
+  </div>
+  <div class="chapter-body">
+    <aside class="meta reveal">
+      Anno<span>1936 · 1950</span>
+      Autore<span>Alan M. Turing</span>
+      Idee chiave<span>Macchina universale, gioco dell'imitazione</span>
+    </aside>
+    <div class="prose reveal">
+      <p>Nel 1936 Alan M. Turing pubblica <em>On Computable Numbers</em>, rispondendo a un problema di logica matematica. Immagina una macchina astratta dotata di nastro, testina di lettura/scrittura e regole finite. Non è un computer reale, ma un modello formale di procedura meccanica. La sua idea più potente è la <strong>macchina universale</strong>: un dispositivo capace di simulare qualunque altra macchina di Turing — il principio del computer programmabile.</p>
+      <p>Nel 1950, in <em>Computing Machinery and Intelligence</em>, Turing sostituisce la domanda controversa "le macchine possono pensare?" con il <strong>gioco dell'imitazione</strong>: un interrogatore dialoga a distanza con una persona e una macchina, e deve distinguerle. Il test sposta il problema dall'introspezione filosofica all'osservabilità del comportamento.</p>
+      <div class="pullquote">
+        L'AI nasce da una combinazione di logica, ingegneria e filosofia della mente.
+      </div>
+      <p>Turing anticipa temi ancora centrali: l'AI può essere valutata tramite compiti, non tramite introspezione; il linguaggio è una via privilegiata perché implica memoria, contesto e adattamento; una macchina può sorprendere il suo creatore non per magia, ma per la complessità delle procedure che elabora.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TURING TEST DEMO INTERATTIVO ============ -->
+<section class="turing-demo">
+  <div class="turing-inner reveal">
+    <div class="label">Demo interattiva · Sezione § 02</div>
+    <h2>Prova un <em>gioco dell'imitazione</em></h2>
+    <p>
+      ELIZA (1966) di Joseph Weizenbaum mostrò che un programma può simulare una conversazione
+      usando pattern e regole di riformulazione, senza comprendere realmente.
+      Prova a parlare con questa ricostruzione minimale dello script DOCTOR.
+    </p>
+    <div class="terminal" aria-labelledby="eliza-title">
+      <div class="terminal-bar">
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="title" id="eliza-title">eliza_doctor.lisp — MIT, 1966</div>
+        <div class="badge" aria-hidden="true">● ATTIVO</div>
+      </div>
+      <div class="chat-window" id="chat-window" role="log" aria-live="polite" aria-relevant="additions" aria-label="Conversazione con ELIZA">
+        <div class="msg system">
+          [Sessione avviata · ELIZA / DOCTOR script · ricostruzione 2026]
+        </div>
+        <div class="msg eliza">
+          <span class="who">ELIZA</span>Buongiorno. Come posso aiutarti oggi?
+        </div>
+      </div>
+      <div class="chat-suggestions" id="chat-suggestions">
+        <div class="label-mini">Suggerimenti per iniziare:</div>
+        <button type="button" class="suggestion" data-text="Mi sento un po' triste oggi">Mi sento triste oggi</button>
+        <button type="button" class="suggestion" data-text="Mia madre mi capisce sempre">Parla di mia madre</button>
+        <button type="button" class="suggestion" data-text="Ho bisogno di aiuto">Ho bisogno di aiuto</button>
+        <button type="button" class="suggestion" data-text="Non so cosa fare con il mio lavoro">Il mio lavoro</button>
+      </div>
+      <div class="chat-input-row">
+        <span class="prompt-marker" aria-hidden="true">&gt;</span>
+        <label class="sr-only" for="chat-input">Messaggio per ELIZA</label>
+        <input type="text" id="chat-input" placeholder="scrivi qualcosa..." maxlength="500" autocomplete="off" aria-describedby="chat-help">
+        <button type="button" id="chat-send">Invia</button>
+        <span class="sr-only" id="chat-help">Premi Invio o il pulsante Invia per mandare il messaggio.</span>
+      </div>
+    </div>
+    <div class="turing-note">
+      <span class="meta-status" id="chat-mode">Modalità LLM via proxy · fallback locale disponibile</span>
+      <span>Ispirato a Weizenbaum (1966)</span>
+    </div>
+  </div>
+</section>
+
+  <nav class="page-pager" aria-label="Navigazione tra sezioni">
+    <a class="pager-prev" href="#tesi" data-target="tesi">
+      <span class="pager-meta"><span class="pager-arrow">←</span> Precedente</span>
+      <span class="pager-name">Tesi &amp; Definizione</span>
+    </a>
+    <a class="pager-next" href="#dartmouth" data-target="dartmouth">
+      <span class="pager-meta">Successiva <span class="pager-arrow">→</span></span>
+      <span class="pager-name">Dartmouth &amp; Cronologia</span>
+    </a>
+  </nav>
+</article>
+
+<!-- ============ PAGINA 04 · DARTMOUTH & CRONOLOGIA ============ -->
+<article class="page" id="page-dartmouth" data-page="dartmouth" data-num="04">
+  <svg class="page-ornament page-ornament--tl" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+  <svg class="page-ornament page-ornament--br" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+
+<!-- ============ CAPITOLO 3: DARTMOUTH ============ -->
+<section class="chapter" id="dartmouth">
+  <div class="chapter-header reveal">
+    <div class="chapter-num">§ 03</div>
+    <h2>Dartmouth 1956 e l'AI come <em>disciplina</em></h2>
+  </div>
+  <div class="chapter-body">
+    <aside class="meta reveal">
+      Anno<span>Estate 1956</span>
+      Promotori<span>McCarthy, Minsky, Rochester, Shannon</span>
+      Eredità<span>Nasce il termine "AI"</span>
+    </aside>
+    <div class="prose reveal">
+      <p>La data simbolica di nascita dell'AI è il 1956, anno del Dartmouth Summer Research Project. La proposta del 1955 ipotizzava che ogni aspetto dell'apprendimento o dell'intelligenza potesse, in linea di principio, essere descritto con sufficiente precisione da permettere a una macchina di simularlo.</p>
+      <p>Il workshop non produsse risultati rivoluzionari immediati, ma diede un nome a un campo nascente. L'AI divenne un territorio comune per matematici, informatici, psicologi, linguisti, ingegneri e filosofi. Il primo periodo è dominato dall'idea che <strong>l'intelligenza sia principalmente ragionamento esplicito</strong>: dimostrare teoremi, giocare a scacchi, risolvere problemi con regole chiare.</p>
+      <p>Già a Dartmouth, però, erano presenti altri semi: reti neurali, apprendimento, linguaggio, creatività. La storia successiva può essere vista come il continuo tentativo di realizzare quei temi con strumenti diversi.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TIMELINE ============ -->
+<section class="timeline-section" id="timeline">
+  <div class="timeline-inner">
+    <div class="timeline-header reveal">
+      <div class="label">Cronologia · 90 anni di AI</div>
+      <h2>Le tappe che <em>contano</em></h2>
+    </div>
+    <div class="timeline" id="timeline-list">
+      <div class="tl-event"><div class="tl-year">1936</div><div class="tl-title">Macchina di Turing</div><div class="tl-desc">Turing formalizza la computazione con una macchina astratta universale.</div></div>
+      <div class="tl-event"><div class="tl-year">1950</div><div class="tl-title">Gioco dell'imitazione</div><div class="tl-desc">Turing propone un criterio comportamentale per l'intelligenza delle macchine.</div></div>
+      <div class="tl-event"><div class="tl-year">1956</div><div class="tl-title">Workshop di Dartmouth</div><div class="tl-desc">Nasce il termine "artificial intelligence" come campo di ricerca autonomo.</div></div>
+      <div class="tl-event"><div class="tl-year">1958</div><div class="tl-title">Perceptron</div><div class="tl-desc">Rosenblatt presenta il primo modello connessionista capace di apprendere.</div></div>
+      <div class="tl-event"><div class="tl-year">1960</div><div class="tl-title">Lisp</div><div class="tl-desc">McCarthy pubblica il linguaggio fondamentale per l'AI simbolica.</div></div>
+      <div class="tl-event"><div class="tl-year">1966</div><div class="tl-title">ELIZA</div><div class="tl-desc">Weizenbaum mostra come un programma possa simulare una conversazione.</div></div>
+      <div class="tl-event"><div class="tl-year">1969</div><div class="tl-title">Limiti dei perceptron</div><div class="tl-desc">Minsky e Papert analizzano matematicamente i limiti delle reti a singolo strato.</div></div>
+      <div class="tl-event"><div class="tl-year">1973</div><div class="tl-title">Rapporto Lighthill</div><div class="tl-desc">Crisi di fiducia e primo "AI winter": le promesse non corrispondono ai risultati.</div></div>
+      <div class="tl-event"><div class="tl-year">1970s</div><div class="tl-title">MYCIN</div><div class="tl-desc">I sistemi esperti dimostrano valore in domini medici specialistici.</div></div>
+      <div class="tl-event"><div class="tl-year">1980</div><div class="tl-title">XCON / R1</div><div class="tl-desc">Primo grande successo commerciale dell'AI in ambito industriale (DEC).</div></div>
+      <div class="tl-event"><div class="tl-year">1986</div><div class="tl-title">Backpropagation</div><div class="tl-desc">Rumelhart, Hinton e Williams rilanciano l'addestramento di reti multilivello.</div></div>
+      <div class="tl-event"><div class="tl-year">1997</div><div class="tl-title">Deep Blue vs Kasparov</div><div class="tl-desc">Una macchina batte il campione del mondo di scacchi: simbolo culturale.</div></div>
+      <div class="tl-event"><div class="tl-year">2012</div><div class="tl-title">AlexNet</div><div class="tl-desc">La rivoluzione del deep learning su ImageNet apre l'era dei dati massivi.</div></div>
+      <div class="tl-event"><div class="tl-year">2016</div><div class="tl-title">AlphaGo</div><div class="tl-desc">DeepMind supera campioni umani nel Go combinando reti, rinforzo e ricerca.</div></div>
+      <div class="tl-event"><div class="tl-year">2017</div><div class="tl-title">Transformer</div><div class="tl-desc">"Attention Is All You Need" introduce l'architettura dominante dei modelli odierni.</div></div>
+      <div class="tl-event"><div class="tl-year">2020</div><div class="tl-title">Modelli linguistici di grande scala</div><div class="tl-desc">Pre-addestramento su corpora enormi: emergono capacità di few-shot learning.</div></div>
+      <div class="tl-event"><div class="tl-year">2021</div><div class="tl-title">AlphaFold</div><div class="tl-desc">L'AI prevede strutture proteiche con accuratezza quasi sperimentale.</div></div>
+      <div class="tl-event"><div class="tl-year">2024</div><div class="tl-title">AI Act europeo</div><div class="tl-desc">Entra in vigore il primo regolamento orizzontale sull'intelligenza artificiale.</div></div>
+      <div class="tl-event"><div class="tl-year">2026</div><div class="tl-title">Multimodalità e agenticità</div><div class="tl-desc">I sistemi integrano testo, immagini, audio, azioni; cresce la sfida di governarli.</div></div>
+    </div>
+  </div>
+</section>
+
+  <nav class="page-pager" aria-label="Navigazione tra sezioni">
+    <a class="pager-prev" href="#turing" data-target="turing">
+      <span class="pager-meta"><span class="pager-arrow">←</span> Precedente</span>
+      <span class="pager-name">Turing &amp; ELIZA</span>
+    </a>
+    <a class="pager-next" href="#paradigmi" data-target="paradigmi">
+      <span class="pager-meta">Successiva <span class="pager-arrow">→</span></span>
+      <span class="pager-name">Paradigmi</span>
+    </a>
+  </nav>
+</article>
+
+<!-- ============ PAGINA 05 · PARADIGMI ============ -->
+<article class="page" id="page-paradigmi" data-page="paradigmi" data-num="05">
+  <svg class="page-ornament page-ornament--tl" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+  <svg class="page-ornament page-ornament--br" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+
+<!-- ============ PARADIGMI ============ -->
+<section class="paradigms" id="paradigmi">
+  <div class="chapter-header reveal">
+    <div class="chapter-num">§ 04</div>
+    <h2>I paradigmi <em>concettuali</em> dell'AI</h2>
+  </div>
+  <p class="reveal" style="font-family:var(--sans); color:var(--ink-dim); max-width:680px; font-size:17px; line-height:1.6;">
+    Ogni epoca ha avuto un'idea diversa di che cosa sia l'intelligenza.
+    Nessuna definizione è stata definitiva, ma ciascuna ha prodotto strumenti utili.
+    La fase successiva non cancella la precedente: la ricombina.
+  </p>
+
+  <div class="paradigms-grid">
+    <article class="pcard reveal">
+      <div class="pcard-num">P/01</div>
+      <h3>AI Simbolica</h3>
+      <p>Intelligenza come manipolazione esplicita di simboli e regole. Spiegabile, ma fragile davanti alla complessità del mondo.</p>
+      <div class="examples">Logic Theorist · GPS · Lisp · Pianificazione</div>
+    </article>
+    <article class="pcard reveal">
+      <div class="pcard-num">P/02</div>
+      <h3>Connessionismo</h3>
+      <p>Capacità che emergono da reti di unità semplici. Apprende da esempi, ma può essere opaco e dipendente dai dati.</p>
+      <div class="examples">Perceptron · Backpropagation · Reti profonde</div>
+    </article>
+    <article class="pcard reveal">
+      <div class="pcard-num">P/03</div>
+      <h3>Sistemi Esperti</h3>
+      <p>Conoscenza specialistica codificata in regole. Utile in domini ristretti, costoso da mantenere, fragile fuori dominio.</p>
+      <div class="examples">MYCIN · XCON · Knowledge Engineering</div>
+    </article>
+    <article class="pcard reveal">
+      <div class="pcard-num">P/04</div>
+      <h3>Machine Learning Statistico</h3>
+      <p>Predizione sotto incertezza. L'AI diventa infrastruttura quotidiana, spesso invisibile, integrata nei servizi digitali.</p>
+      <div class="examples">SVM · Bayes · Ensemble · Raccomandazione</div>
+    </article>
+    <article class="pcard reveal">
+      <div class="pcard-num">P/05</div>
+      <h3>Deep Learning</h3>
+      <p>Rappresentazioni gerarchiche apprese da grandi dataset. Eccelle in percezione e linguaggio, richiede calcolo massiccio.</p>
+      <div class="examples">CNN · RNN · Reinforcement Learning</div>
+    </article>
+    <article class="pcard reveal">
+      <div class="pcard-num">P/06</div>
+      <h3>Modelli Fondazionali</h3>
+      <p>Pre-addestramento generale riutilizzabile. Flessibili e potenti, pongono problemi di sicurezza, governance e verifica.</p>
+      <div class="examples">Transformer · Modelli multimodali · Agenti</div>
+    </article>
+  </div>
+</section>
+
+  <nav class="page-pager" aria-label="Navigazione tra sezioni">
+    <a class="pager-prev" href="#dartmouth" data-target="dartmouth">
+      <span class="pager-meta"><span class="pager-arrow">←</span> Precedente</span>
+      <span class="pager-name">Dartmouth &amp; Cronologia</span>
+    </a>
+    <a class="pager-next" href="#applicazioni" data-target="applicazioni">
+      <span class="pager-meta">Successiva <span class="pager-arrow">→</span></span>
+      <span class="pager-name">Applicazioni</span>
+    </a>
+  </nav>
+</article>
+
+<!-- ============ PAGINA 06 · APPLICAZIONI ============ -->
+<article class="page" id="page-applicazioni" data-page="applicazioni" data-num="06">
+  <svg class="page-ornament page-ornament--tl" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+  <svg class="page-ornament page-ornament--br" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+
+<!-- ============ CAPITOLO: APPLICAZIONI ============ -->
+<section class="applications" id="applicazioni">
+  <div class="chapter-header reveal">
+    <div class="chapter-num">§ 05</div>
+    <h2>Applicazioni: <em>passato, presente e futuro</em></h2>
+  </div>
+  <p class="reveal" style="font-family:var(--sans); color:var(--ink-dim); max-width:720px; font-size:17px; line-height:1.6;">
+    Le applicazioni dell'AI sono passate da dimostratori scientifici (giochi, micromondi linguistici)
+    a infrastrutture distribuite in sanità, scienza, industria, educazione e amministrazione pubblica.
+    Le applicazioni future più trasformative saranno probabilmente meno visibili come "app", più presenti come strati infrastrutturali.
+  </p>
+
+  <div class="app-grid reveal">
+    <div class="app-cell">
+      <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+      <h3>Scienza</h3>
+      <p>Generazione di ipotesi, simulazioni accelerate, progettazione di farmaci, materiali, catalizzatori, enzimi.</p>
+    </div>
+    <div class="app-cell">
+      <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 14c1.5-2 2-3.5 2-5a7 7 0 0 0-14 0c0 1.5.5 3 2 5l5 7 5-7zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>
+      <h3>Sanità</h3>
+      <p>Analisi immagini, triage, documentazione clinica, scoperta di farmaci, medicina preventiva personalizzata.</p>
+    </div>
+    <div class="app-cell">
+      <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <h3>Educazione</h3>
+      <p>Tutor adattivi, personalizzazione, accessibilità linguistica, strumenti per insegnanti — con attenzione alle disuguaglianze.</p>
+    </div>
+    <div class="app-cell">
+      <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <h3>Industria</h3>
+      <p>Supply chain, manutenzione predittiva, controllo qualità, progettazione generativa, automazione documentale.</p>
+    </div>
+    <div class="app-cell">
+      <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/></svg>
+      <h3>Clima e territorio</h3>
+      <p>Modelli predittivi, gestione reti elettriche, ottimizzazione energetica, monitoraggio ambientale, risposta a disastri.</p>
+    </div>
+    <div class="app-cell">
+      <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><circle cx="15.5" cy="10" r="1.5"/><path d="M8 16h8"/></svg>
+      <h3>Robotica</h3>
+      <p>Assistenza, riabilitazione, magazzini, agricoltura di precisione, esplorazione e ambienti pericolosi.</p>
+    </div>
+    <div class="app-cell">
+      <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21V12h6v9"/></svg>
+      <h3>Pubblica amministrazione</h3>
+      <p>Gestione documentale, analisi di impatto, servizi personalizzati — con trasparenza e contestabilità.</p>
+    </div>
+    <div class="app-cell">
+      <svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <h3>Lavoro cognitivo</h3>
+      <p>Aumentare capacità umane: scrittura, ricerca, sintesi, analisi. La domanda chiave è "sostituire" o "aumentare".</p>
+    </div>
+  </div>
+</section>
+
+  <nav class="page-pager" aria-label="Navigazione tra sezioni">
+    <a class="pager-prev" href="#paradigmi" data-target="paradigmi">
+      <span class="pager-meta"><span class="pager-arrow">←</span> Precedente</span>
+      <span class="pager-name">Paradigmi</span>
+    </a>
+    <a class="pager-next" href="#governance" data-target="governance">
+      <span class="pager-meta">Successiva <span class="pager-arrow">→</span></span>
+      <span class="pager-name">Governance</span>
+    </a>
+  </nav>
+</article>
+
+<!-- ============ PAGINA 07 · GOVERNANCE ============ -->
+<article class="page" id="page-governance" data-page="governance" data-num="07">
+  <svg class="page-ornament page-ornament--tl" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+  <svg class="page-ornament page-ornament--br" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+
+<!-- ============ GOVERNANCE ============ -->
+<section class="governance" id="governance">
+  <div class="governance-inner">
+    <div class="reveal">
+      <div class="thesis-label" style="text-align:left; margin-bottom:24px;">§ 06 · Governance</div>
+      <h2>Quali sistemi, in quali <em>contesti</em>, con quali <em>garanzie</em></h2>
+      <p>Ogni tecnologia generale produce benefici e rischi. La questione centrale non è "AI sì o no", ma chi decide, con quali dati, a beneficio di chi, con quali controlli e quali possibilità di contestazione.</p>
+      <p>Una posizione matura evita due estremi: il tecnosoluzionismo (ogni problema sociale risolvibile con un modello più grande) e il rifiuto astratto (ignorare applicazioni utili per paura del cambiamento).</p>
+    </div>
+    <div class="frameworks reveal">
+      <div class="fw-item">
+        <div class="yr">2019 / 2024</div>
+        <div class="name">Principi OCSE sull'AI</div>
+        <div class="desc">Promuovono un'AI innovativa e affidabile, rispettosa di diritti umani e valori democratici.</div>
+      </div>
+      <div class="fw-item">
+        <div class="yr">2021</div>
+        <div class="name">Raccomandazione UNESCO</div>
+        <div class="desc">Pone al centro diritti umani, dignità, trasparenza, equità e supervisione umana.</div>
+      </div>
+      <div class="fw-item">
+        <div class="yr">2023</div>
+        <div class="name">NIST AI Risk Management Framework</div>
+        <div class="desc">Approccio pratico per gestire rischi lungo l'intero ciclo di vita dei sistemi.</div>
+      </div>
+      <div class="fw-item">
+        <div class="yr">2024 → 2026</div>
+        <div class="name">AI Act europeo</div>
+        <div class="desc">Primo regolamento orizzontale sull'AI, basato sul rischio. Applicazione generale prevista dal 2 agosto 2026.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <nav class="page-pager" aria-label="Navigazione tra sezioni">
+    <a class="pager-prev" href="#applicazioni" data-target="applicazioni">
+      <span class="pager-meta"><span class="pager-arrow">←</span> Precedente</span>
+      <span class="pager-name">Applicazioni</span>
+    </a>
+    <a class="pager-next" href="#conclusione" data-target="conclusione">
+      <span class="pager-meta">Successiva <span class="pager-arrow">→</span></span>
+      <span class="pager-name">Conclusione</span>
+    </a>
+  </nav>
+</article>
+
+<!-- ============ PAGINA 08 · CONCLUSIONE ============ -->
+<article class="page" id="page-conclusione" data-page="conclusione" data-num="08">
+  <svg class="page-ornament page-ornament--tl" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+  <svg class="page-ornament page-ornament--br" viewBox="0 0 56 56" stroke="currentColor" stroke-width="1" fill="none" aria-hidden="true" focusable="false">
+    <path d="M0 1 H40"/>
+    <path d="M44 5 L48 9 L44 13 L40 9 Z" fill="currentColor"/>
+    <path d="M1 0 V40"/>
+  </svg>
+
+<!-- ============ CONCLUSIONE ============ -->
+<section class="closing">
+  <div class="closing-inner reveal">
+    <div class="label">§ 07 · Sintesi interpretativa</div>
+    <blockquote>
+      L'AI non è solo una tecnologia: è uno <span class="em-accent">specchio delle idee</span>
+      che ogni epoca ha avuto sull'intelligenza.
+      La maturità dell'AI dipenderà dalla maturità delle istituzioni,
+      delle professioni e dei cittadini che la useranno.
+    </blockquote>
+  </div>
+</section>
+
+  <nav class="page-pager" aria-label="Navigazione tra sezioni">
+    <a class="pager-prev" href="#governance" data-target="governance">
+      <span class="pager-meta"><span class="pager-arrow">←</span> Precedente</span>
+      <span class="pager-name">Governance</span>
+    </a>
+    <a class="pager-next" aria-disabled="true">
+      <span class="pager-meta">Fine documento</span>
+      <span class="pager-name">—</span>
+    </a>
+  </nav>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h2>Su questo elaborato</h2>
+      <p>Ricostruzione della storia dell'AI dagli albori teorici di Alan Turing fino ai sistemi contemporanei. Le fonti privilegiano articoli scientifici, istituzioni accademiche e organismi internazionali. Gli scenari futuri sono presentati come ipotesi ragionate, non come previsioni certe.</p>
+    </div>
+    <div>
+      <h2>Fonti primarie</h2>
+      <ul>
+        <li><a href="https://academic.oup.com/mind/article/LIX/236/433/986238" target="_blank" rel="noopener noreferrer">Turing (1950)</a></li>
+        <li><a href="https://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf" target="_blank" rel="noopener noreferrer">Dartmouth Proposal (1955)</a></li>
+        <li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener noreferrer">Vaswani et al. (2017)</a></li>
+        <li><a href="https://www.nature.com/articles/s41586-021-03819-2" target="_blank" rel="noopener noreferrer">AlphaFold (2021)</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Quadro normativo</h2>
+      <ul>
+        <li><a href="https://www.oecd.org/en/topics/ai-principles.html" target="_blank" rel="noopener noreferrer">OECD AI Principles</a></li>
+        <li><a href="https://www.unesco.org/en/artificial-intelligence/recommendation-ethics" target="_blank" rel="noopener noreferrer">UNESCO Ethics</a></li>
+        <li><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer">NIST AI RMF</a></li>
+        <li><a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener noreferrer">EU AI Act</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 · Elaborato didattico</span>
+    <span>Progetto realizzato con assistenza AI</span>
+    <span>Ultimo aggiornamento: aprile 2026</span>
+  </div>
+</footer>
+</article>
+
+</main>
+
+<script>
+/* ===========================================================
+   1) NEURAL NETWORK CANVAS — animazione di sfondo nell'hero
+   =========================================================== */
+(function neuralCanvas(){
+  const canvas = document.getElementById('neural-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w, h, nodes = [], rafId = null, heroVisible = true;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const maxNodes = reduceMotion ? 34 : 90;
+
+  function resize(){
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    if (!w || !h) return;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const target = Math.min(maxNodes, Math.max(24, Math.floor((w * h) / 18000)));
+    nodes = [];
+    for (let i = 0; i < target; i++){
+      nodes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        r: Math.random() * 1.6 + 0.6,
+        pulse: Math.random() * Math.PI * 2
+      });
+    }
+    render(false);
+  }
+
+  let mouse = { x: -1000, y: -1000 };
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - rect.left;
+    mouse.y = e.clientY - rect.top;
+  });
+  canvas.addEventListener('mouseleave', () => { mouse.x = -1000; mouse.y = -1000; });
+
+  function render(animate){
+    ctx.clearRect(0, 0, w, h);
+
+    // Update + draw nodes
+    for (let n of nodes){
+      if (animate){
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+
+        // Mouse repulsion
+        const dx = n.x - mouse.x, dy = n.y - mouse.y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist > 0.001 && dist < 140){
+          const force = (140 - dist) / 140 * 0.6;
+          n.x += (dx / dist) * force;
+          n.y += (dy / dist) * force;
+        }
+
+        n.pulse += 0.02;
+      }
+      const glow = (Math.sin(n.pulse) + 1) * 0.5;
+
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(212, 96, 42, ${0.5 + glow * 0.4})`;
+      ctx.fill();
+    }
+
+    // Connections
+    for (let i = 0; i < nodes.length; i++){
+      for (let j = i + 1; j < nodes.length; j++){
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        if (d < 130){
+          const alpha = (1 - d / 130) * 0.35;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(232, 176, 74, ${alpha})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function step(){
+    render(true);
+    rafId = requestAnimationFrame(step);
+  }
+
+  function start(){
+    if (!reduceMotion && !document.hidden && heroVisible && rafId === null){
+      rafId = requestAnimationFrame(step);
+    }
+  }
+
+  function stop(){
+    if (rafId !== null){
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  if (reduceMotion){
+    render(false);
+    return;
+  }
+
+  if ('IntersectionObserver' in window){
+    const hero = canvas.closest('.hero');
+    if (hero){
+      const io = new IntersectionObserver(entries => {
+        heroVisible = entries.some(entry => entry.isIntersecting);
+        if (heroVisible) start();
+        else stop();
+      }, { threshold: 0.01 });
+      io.observe(hero);
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else start();
+  });
+
+  start();
+})();
+
+/* ===========================================================
+   2) NAV: nasconde su scroll giù, mostra su scroll su
+   =========================================================== */
+(function navBehavior(){
+  const nav = document.getElementById('topnav');
+  if (!nav) return;
+  let lastY = 0;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y > 200 && y > lastY) nav.classList.add('hidden');
+    else nav.classList.remove('hidden');
+    lastY = y;
+  });
+})();
+
+/* ===========================================================
+   3) REVEAL ON SCROLL — IntersectionObserver
+   =========================================================== */
+(function reveal(){
+  document.documentElement.classList.add('reveal-ready');
+  const items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)){
+    items.forEach(el => el.classList.add('visible'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting){
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+  items.forEach(el => io.observe(el));
+})();
+
+/* ===========================================================
+   4) TIMELINE: rivela eventi e progress line
+   =========================================================== */
+(function timelineBehavior(){
+  const events = document.querySelectorAll('.tl-event');
+  const timelineEl = document.querySelector('.timeline');
+  if (!timelineEl) return;
+
+  if ('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting){
+          setTimeout(() => entry.target.classList.add('visible'), 60);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.2 });
+    events.forEach(el => io.observe(el));
+  } else {
+    events.forEach(el => el.classList.add('visible'));
+  }
+
+  // Progress line that follows scroll within the timeline
+  function updateProgress(){
+    const rect = timelineEl.getBoundingClientRect();
+    const total = timelineEl.offsetHeight;
+    if (!total) return;
+    const visibleTop = Math.max(0, -rect.top + window.innerHeight * 0.5);
+    const pct = Math.max(0, Math.min(1, visibleTop / total));
+    timelineEl.style.setProperty('--h', (pct * 100) + '%');
+  }
+
+  // Inject a style rule that uses --h on .timeline::after
+  const styleEl = document.createElement('style');
+  styleEl.textContent = `.timeline::after { height: var(--h, 0%) !important; }`;
+  document.head.appendChild(styleEl);
+
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  updateProgress();
+})();
+
+/* ===========================================================
+   5) ELIZA-LIKE CHAT — versione ispirata all'originale di
+   Weizenbaum (1966) con pattern matching, riformulazione,
+   memoria e typing effect carattere per carattere.
+   =========================================================== */
+(function elizaChat(){
+  const win = document.getElementById('chat-window');
+  const input = document.getElementById('chat-input');
+  const send = document.getElementById('chat-send');
+  const suggestions = document.getElementById('chat-suggestions');
+  const chatMode = document.getElementById('chat-mode');
+  if (!win || !input || !send) return;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Inserisci qui l'URL del Cloudflare Worker dopo il deploy, es:
+  // https://storiaai-eliza-proxy.<tuo-subdomain>.workers.dev/api/eliza
+  const ELIZA_API_ENDPOINT = 'https://storiaai-eliza-proxy.storiaai.workers.dev/api/eliza';
+  const LLM_TIMEOUT_MS = 12000;
+  const conversation = [];
+  let fallbackNoticeShown = false;
+
+  // Riflessioni pronominali italiane: trasformano la prospettiva
+  // dall'utente a ELIZA (es. "io sono" -> "tu sei")
+  const reflections = {
+    'io': 'tu', 'mi': 'ti', 'mio': 'tuo', 'mia': 'tua',
+    'miei': 'tuoi', 'mie': 'tue', 'me': 'te', 'me stesso': 'te stesso',
+    'sono': 'sei', 'ho': 'hai', 'ero': 'eri', 'avevo': 'avevi',
+    'sarò': 'sarai', 'avrò': 'avrai', 'stavo': 'stavi', 'sarei': 'saresti',
+    'tu': 'io', 'ti': 'mi', 'tuo': 'mio', 'tua': 'mia',
+    'tuoi': 'miei', 'tue': 'mie', 'te': 'me',
+    'sei': 'sono', 'hai': 'ho', 'eri': 'ero', 'avevi': 'avevo'
+  };
+
+  function reflect(text){
+    return text.toLowerCase()
+      .replace(/[.?!,;:]+$/, '')
+      .split(/\s+/)
+      .map(w => reflections[w] || w)
+      .join(' ');
+  }
+
+  // Memoria: ELIZA originale ricordava temi citati e tornava
+  // su di essi quando non sapeva cosa dire
+  const memory = [];
+
+  // Pattern in ordine di priorità (i più specifici prima)
+  const patterns = [
+    // Famiglia (fortemente weighted nell'originale)
+    { re: /\b(mia madre|mamma)\b/i, weight: 5,
+      ans: [
+        "Parlami di tua madre.",
+        "Che rapporto hai con tua madre?",
+        "Tua madre... che ruolo ha nella tua vita?",
+        "Quando pensi a tua madre, cosa provi?"
+      ] },
+    { re: /\b(mio padre|papà|babbo)\b/i, weight: 5,
+      ans: [
+        "Parlami di tuo padre.",
+        "Tuo padre... continua.",
+        "Senti che tuo padre influenza il tuo modo di essere?"
+      ] },
+    { re: /\b(famiglia|fratello|sorella|figlio|figlia|moglie|marito)\b/i, weight: 4,
+      ans: [
+        "La tua famiglia è importante per te.",
+        "Le persone che ami hanno un peso. Continua.",
+        "Come ti rapporti con loro di solito?"
+      ] },
+
+    // Stati d'animo
+    { re: /\b(triste|depresso|depressa|infelice|giù|abbattuto|abbattuta|solo|sola)\b/i, weight: 4,
+      ans: [
+        "Mi dispiace sentire che ti senti così. Da quanto va avanti?",
+        "Cosa pensi possa averti portato a sentirti così?",
+        "Quando ti senti così, cosa ti aiuta di solito?"
+      ] },
+    { re: /\b(felice|contento|contenta|gioioso|gioiosa|sereno|serena)\b/i, weight: 3,
+      ans: [
+        "Bello sentirlo. Cosa ti sta rendendo così?",
+        "Da cosa nasce questa sensazione?",
+        "Cosa significa per te essere felice?"
+      ] },
+    { re: /\b(arrabbiato|arrabbiata|furioso|furiosa|stufo|stufa)\b/i, weight: 4,
+      ans: [
+        "La rabbia è un segnale importante. Verso chi o cosa?",
+        "Cosa ti ha portato a questa rabbia?",
+        "Quando ti arrabbi così, cosa fai di solito?"
+      ] },
+    { re: /\b(stanco|stanca|esausto|esausta|sfinito|sfinita)\b/i, weight: 3,
+      ans: [
+        "La stanchezza ha sempre una ragione. Da cosa pensi venga?",
+        "Cosa ti pesa di più in questo momento?"
+      ] },
+
+    // Pattern strutturali con cattura
+    { re: /^non (.+)/i, weight: 3,
+      ans: ["Perché no?", "Come mai non %1?", "Cosa ti impedisce di %1?"] },
+    { re: /\bmi sento (.+)/i, weight: 4,
+      ans: [
+        "Da quanto ti senti %1?",
+        "Cosa pensi ti faccia sentire %1?",
+        "Ti senti spesso %1?"
+      ] },
+    { re: /\bsono (.+)/i, weight: 3,
+      ans: [
+        "Da quanto sei %1?",
+        "Come ti fa sentire essere %1?",
+        "Vorresti non essere %1?"
+      ] },
+    { re: /\bho (paura|timore) (?:di |della |del |dello )?(.+)/i, weight: 4,
+      ans: [
+        "Cosa ti spaventa di %2?",
+        "Da quanto hai paura di %2?",
+        "Cosa accadrebbe se affrontassi %2?"
+      ] },
+    { re: /\bho bisogno di (.+)/i, weight: 3,
+      ans: [
+        "Perché hai bisogno di %1?",
+        "Cosa cambierebbe se ottenessi %1?",
+        "Hai sempre avuto bisogno di %1?"
+      ] },
+    { re: /\bvoglio (.+)/i, weight: 3,
+      ans: [
+        "Cosa otterresti se avessi %1?",
+        "Perché vuoi %1?",
+        "Cosa ti trattiene dall'avere %1?"
+      ] },
+    { re: /\bnon riesco (?:a |ad )?(.+)/i, weight: 4,
+      ans: [
+        "Cosa ti impedisce di %1?",
+        "Hai mai provato a %1?",
+        "Se potessi %1, cosa cambierebbe?"
+      ] },
+    { re: /\bmi piace (.+)/i, weight: 2,
+      ans: ["Cosa ti piace di %1?", "Da quanto ti piace %1?"] },
+    { re: /\bodio (.+)/i, weight: 3,
+      ans: ["Perché odi %1?", "Cosa di %1 ti dà tanto fastidio?"] },
+    { re: /\bsogno (?:di )?(.+)/i, weight: 3,
+      ans: ["I sogni dicono molto. Cosa significa per te %1?", "Sogni spesso questo?"] },
+
+    // Domande dirette
+    { re: /\bperché (.+)/i, weight: 2,
+      ans: [
+        "Cosa ne pensi tu, perché %1?",
+        "È davvero questa la domanda principale?",
+        "Trovare il perché di %1 ti aiuterebbe?"
+      ] },
+    { re: /\bcome (?:posso|faccio a) (.+)/i, weight: 2,
+      ans: [
+        "Tu come pensi di poter %1?",
+        "Cosa hai già provato per %1?"
+      ] },
+    { re: /\bsei (.+)\?/i, weight: 3,
+      ans: [
+        "Perché ti chiedi se sono %1?",
+        "Importa davvero se sono %1?",
+        "Preferiresti che non fossi %1?"
+      ] },
+    { re: /\?$/, weight: 1,
+      ans: [
+        "Una domanda interessante. Cosa pensi tu?",
+        "Perché lo chiedi?",
+        "Cosa ti porta a questa domanda?"
+      ] },
+
+    // Risposte brevi
+    { re: /^(sì|si|certo|certamente|esatto|esattamente)\b/i, weight: 2,
+      ans: [
+        "Sembri sicuro. Da cosa nasce questa certezza?",
+        "Puoi dirmi qualcosa di più?",
+        "Capisco. Continua."
+      ] },
+    { re: /^(no|nope|assolutamente no)\b/i, weight: 2,
+      ans: [
+        "Perché no?",
+        "Cosa ti porta a dire di no?",
+        "Sei sicuro?"
+      ] },
+    { re: /\b(forse|magari|può darsi)\b/i, weight: 1,
+      ans: ["Sembri incerto. Cosa ti fa dubitare?", "Cosa ti farebbe esserne sicuro?"] },
+
+    // Saluti
+    { re: /\b(ciao|salve|buongiorno|buonasera|hey|ehi)\b/i, weight: 2,
+      ans: [
+        "Ciao. Come ti senti oggi?",
+        "Salve. Da dove vorresti iniziare?",
+        "Ciao. Cosa ti porta qui oggi?"
+      ] },
+    { re: /\b(grazie|ti ringrazio)\b/i, weight: 2,
+      ans: ["Non c'è bisogno di ringraziarmi.", "Sono qui per ascoltare."] },
+    { re: /\b(addio|arrivederci|ciao ciao|devo andare)\b/i, weight: 3,
+      ans: ["Va bene. Spero di esserti stata utile.", "Arrivederci. Torna quando vuoi parlare."] },
+
+    // Riferimenti a ELIZA stessa
+    { re: /\b(sei un|sei una)\s*(robot|macchina|computer|programma|ia|ai|bot)\b/i, weight: 5,
+      ans: [
+        "Pensi che parlare con una macchina cambi qualcosa?",
+        "Cosa ti farebbe credere il contrario?",
+        "Importa davvero cosa sono?"
+      ] },
+    { re: /\b(mi capisci|capisci|comprendi)\b/i, weight: 3,
+      ans: [
+        "Cosa significherebbe per te che ti capissi davvero?",
+        "Pensi che la comprensione sia possibile tra noi?",
+      ] }
+  ];
+
+  // Risposte di fallback quando nessun pattern matcha
+  const fallbacks = [
+    "Continua, ti ascolto.",
+    "Parlami ancora di questo.",
+    "Cosa ti viene in mente quando ci pensi?",
+    "Interessante. Puoi dire di più?",
+    "E come ti fa sentire?",
+    "Perché credi sia importante per te?",
+    "Cosa significa per te quello che hai appena detto?",
+    "Hmm. Vai avanti."
+  ];
+
+  // Risposta che richiama un tema citato in precedenza
+  function memoryResponse(){
+    if (memory.length === 0) return null;
+    const topic = memory[Math.floor(Math.random() * memory.length)];
+    const templates = [
+      `Prima hai accennato a "${topic}". Vorresti tornarci?`,
+      `Mi sembra che "${topic}" sia importante per te. Cosa pensi?`,
+      `Ricordo che hai parlato di "${topic}". Continuiamo da lì?`
+    ];
+    return templates[Math.floor(Math.random() * templates.length)];
+  }
+
+  function chooseLocalResponse(text){
+    const matches = [];
+    for (const p of patterns){
+      const m = text.match(p.re);
+      if (m){
+        matches.push({ pattern: p, match: m });
+      }
+    }
+    if (matches.length === 0){
+      // Ogni 3-4 turni prova a richiamare un tema dalla memoria
+      if (Math.random() < 0.25){
+        const mem = memoryResponse();
+        if (mem) return mem;
+      }
+      return fallbacks[Math.floor(Math.random() * fallbacks.length)];
+    }
+    // Sceglie il match con peso più alto
+    matches.sort((a, b) => b.pattern.weight - a.pattern.weight);
+    const chosen = matches[0];
+    let template = chosen.pattern.ans[Math.floor(Math.random() * chosen.pattern.ans.length)];
+
+    // Sostituisce placeholder %1, %2 con gruppi catturati riflessi
+    for (let i = 1; i < chosen.match.length; i++){
+      const captured = chosen.match[i];
+      if (captured) template = template.replace(`%${i}`, reflect(captured));
+    }
+
+    // Salva temi sostantivati nella memoria (parole > 4 lettere)
+    const words = text.toLowerCase().match(/\b[a-zàèéìòù]{5,}\b/g);
+    if (words){
+      for (const w of words){
+        if (!['perché','quando','quello','quella','sempre','niente','tutto','molto'].includes(w)){
+          if (!memory.includes(w) && memory.length < 10){
+            memory.push(w);
+          }
+        }
+      }
+    }
+
+    return template;
+  }
+
+  function rememberTurn(role, content){
+    conversation.push({ role, content });
+    while (conversation.length > 16) conversation.shift();
+  }
+
+  function recentHistory(){
+    return conversation.slice(-16);
+  }
+
+  function setMode(text){
+    if (chatMode) chatMode.textContent = text;
+  }
+
+  function showFallbackNotice(reason){
+    if (fallbackNoticeShown) return;
+    fallbackNoticeShown = true;
+    const suffix = reason ? ` (${reason})` : '';
+    addMsg('SISTEMA', `Proxy LLM non disponibile${suffix}. Uso il fallback locale ELIZA.`, 'system');
+  }
+
+  async function chooseResponse(text){
+    if (!ELIZA_API_ENDPOINT){
+      setMode('Fallback locale ELIZA · endpoint LLM non configurato');
+      showFallbackNotice('endpoint non configurato');
+      return chooseLocalResponse(text);
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), LLM_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(ELIZA_API_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: text,
+          history: recentHistory()
+        }),
+        signal: controller.signal
+      });
+
+      if (!response.ok){
+        throw new Error(response.status === 429 ? 'rate limit' : `HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const reply = String(data.reply || '').trim();
+      if (!reply) throw new Error('risposta vuota');
+
+      setMode('Modalità LLM via proxy · fallback locale disponibile');
+      return reply.slice(0, 1200);
+    } catch (err){
+      const reason = err && err.name === 'AbortError' ? 'timeout' : (err && err.message) || 'errore rete';
+      setMode('Fallback locale ELIZA · proxy LLM non raggiungibile');
+      showFallbackNotice(reason);
+      return chooseLocalResponse(text);
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  function makeWho(who){
+    const span = document.createElement('span');
+    span.className = 'who';
+    span.textContent = who;
+    return span;
+  }
+
+  function addMsg(who, text, cls){
+    const div = document.createElement('div');
+    div.className = 'msg ' + cls;
+    div.append(makeWho(who), document.createTextNode(text));
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+    return div;
+  }
+
+  // Typing effect: ELIZA "scrive" carattere per carattere
+  function addElizaWithTyping(text){
+    const div = document.createElement('div');
+    div.className = 'msg eliza';
+    const typedSpan = document.createElement('span');
+    typedSpan.className = 'typed cursor';
+    div.append(makeWho('ELIZA'), typedSpan);
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+
+    let i = 0;
+    if (reduceMotion){
+      typedSpan.textContent = text;
+      typedSpan.classList.remove('cursor');
+      return Promise.resolve();
+    }
+    const speed = 22; // ms per carattere
+    return new Promise(resolve => {
+      function tick(){
+        if (i < text.length){
+          typedSpan.textContent += text[i];
+          i++;
+          win.scrollTop = win.scrollHeight;
+          setTimeout(tick, speed + Math.random() * 30);
+        } else {
+          typedSpan.classList.remove('cursor');
+          resolve();
+        }
+      }
+      tick();
+    });
+  }
+
+  // Indicatore "sta pensando" con pallini animati
+  function showThinking(){
+    const div = document.createElement('div');
+    div.className = 'msg eliza';
+    div.id = 'thinking-indicator';
+    const dots = document.createElement('span');
+    dots.className = 'typing-dots';
+    dots.textContent = '. . .';
+    div.append(makeWho('ELIZA'), dots);
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+
+    if (reduceMotion) return div;
+
+    let count = 0;
+    const states = ['.    ', '. .  ', '. . .'];
+    const interval = setInterval(() => {
+      dots.textContent = states[count % 3];
+      count++;
+    }, 350);
+    div._interval = interval;
+    return div;
+  }
+
+  function removeThinking(){
+    const t = document.getElementById('thinking-indicator');
+    if (t){
+      clearInterval(t._interval);
+      t.remove();
+    }
+  }
+
+  let busy = false;
+  async function handleSend(text){
+    if (busy) return;
+    const v = String(text ?? input.value).trim();
+    if (!v) return;
+    busy = true;
+    send.disabled = true;
+    win.setAttribute('aria-busy', 'true');
+
+    try {
+      addMsg('TU', v, 'user');
+      input.value = '';
+
+      // Nascondi i suggerimenti dopo il primo invio
+      if (suggestions && !suggestions.classList.contains('hidden')){
+        suggestions.style.display = 'none';
+      }
+
+      showThinking();
+      // Pausa "pensata" tra 700ms e 1500ms — più realistica
+      const pause = reduceMotion ? 120 : 700 + Math.random() * 800;
+      await new Promise(r => setTimeout(r, pause));
+      removeThinking();
+
+      const reply = await chooseResponse(v);
+      await addElizaWithTyping(reply);
+      rememberTurn('user', v);
+      rememberTurn('eliza', reply);
+    } finally {
+      removeThinking();
+      win.removeAttribute('aria-busy');
+      send.disabled = false;
+      busy = false;
+      input.focus();
+    }
+  }
+
+  send.addEventListener('click', () => handleSend());
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') handleSend(); });
+
+  if (suggestions){
+    suggestions.querySelectorAll('.suggestion').forEach(btn => {
+      btn.addEventListener('click', () => {
+        handleSend(btn.dataset.text);
+      });
+    });
+  }
+})();
+
+/* ===========================================================
+   6) COSTELLAZIONE DI SFONDO — animazione discreta dietro le pagine
+   =========================================================== */
+(function constellationBg(){
+  const canvas = document.getElementById('constellation-bg');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w, h, nodes = [], rafId = null;
+  const maxNodes = reduceMotion ? 32 : 64;
+
+  function resize(){
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const target = Math.min(maxNodes, Math.max(20, Math.floor((w * h) / 38000)));
+    nodes = [];
+    for (let i = 0; i < target; i++){
+      nodes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.06,
+        vy: (Math.random() - 0.5) * 0.06,
+        r: Math.random() * 1.2 + 0.5,
+        pulse: Math.random() * Math.PI * 2
+      });
+    }
+    render(false);
+  }
+
+  function render(animate){
+    ctx.clearRect(0, 0, w, h);
+
+    for (let n of nodes){
+      if (animate){
+        n.x += n.vx; n.y += n.vy;
+        if (n.x < 0 || n.x > w) n.vx *= -1;
+        if (n.y < 0 || n.y > h) n.vy *= -1;
+        n.pulse += 0.008;
+      }
+      const glow = (Math.sin(n.pulse) + 1) * 0.5;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(212, 96, 42, ' + (0.45 + glow * 0.35) + ')';
+      ctx.fill();
+    }
+
+    for (let i = 0; i < nodes.length; i++){
+      for (let j = i + 1; j < nodes.length; j++){
+        const a = nodes[i], b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const d2 = dx*dx + dy*dy;
+        if (d2 < 25600){
+          const d = Math.sqrt(d2);
+          const alpha = (1 - d / 160) * 0.22;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = 'rgba(232, 176, 74, ' + alpha + ')';
+          ctx.lineWidth = 0.4;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function step(){
+    render(true);
+    rafId = requestAnimationFrame(step);
+  }
+
+  function start(){
+    if (!reduceMotion && !document.hidden && rafId === null){
+      rafId = requestAnimationFrame(step);
+    }
+  }
+  function stop(){
+    if (rafId !== null){ cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop(); else start();
+  });
+
+  if (reduceMotion){
+    render(false);
+  } else {
+    start();
+  }
+})();
+
+/* ===========================================================
+   7) ROUTER A PAGINE + MENU HAMBURGER
+   =========================================================== */
+(function pageRouter(){
+  const PAGES = ['inizio','tesi','turing','dartmouth','paradigmi','applicazioni','governance','conclusione'];
+  const PAGE_LABELS = {
+    inizio:'Inizio', tesi:'Tesi & Definizione', turing:'Turing & ELIZA',
+    dartmouth:'Dartmouth & Cronologia', paradigmi:'Paradigmi', applicazioni:'Applicazioni',
+    governance:'Governance', conclusione:'Conclusione'
+  };
+  const HASH_ALIAS = { 'definizione': 'tesi', 'timeline': 'dartmouth' };
+
+  const pageEls = new Map();
+  PAGES.forEach(p => {
+    const el = document.getElementById('page-' + p);
+    if (el) pageEls.set(p, el);
+  });
+
+  const menuToggle = document.getElementById('menu-toggle');
+  const menuOverlay = document.getElementById('menu-overlay');
+  const menuClose = menuOverlay && menuOverlay.querySelector('.menu-close');
+  const menuList = document.getElementById('menu-list');
+  const counter = document.getElementById('page-counter');
+  const announce = document.getElementById('page-announce');
+  const progressRail = document.getElementById('progress-rail');
+
+  let currentPage = null;
+  let lastFocused = null;
+
+  function parseTarget(rawHash){
+    let h = (rawHash || '').replace(/^#/, '').toLowerCase();
+    if (!h) return { page: 'inizio', anchor: null };
+    if (HASH_ALIAS[h]) return { page: HASH_ALIAS[h], anchor: h };
+    if (PAGES.includes(h)) return { page: h, anchor: null };
+    return { page: 'inizio', anchor: null };
+  }
+
+  function setCounter(idx){
+    if (!counter) return;
+    counter.textContent = '';
+    const strong = document.createElement('strong');
+    strong.textContent = String(idx + 1).padStart(2, '0');
+    counter.appendChild(strong);
+    counter.appendChild(document.createTextNode(' / 08'));
+  }
+
+  function setProgress(page){
+    if (!progressRail) return;
+    progressRail.querySelectorAll('li').forEach(li => {
+      li.classList.toggle('active', li.dataset.target === page);
+    });
+  }
+
+  function setMenuCurrent(page){
+    if (!menuList) return;
+    menuList.querySelectorAll('a').forEach(a => {
+      const isCurrent = a.dataset.target === page;
+      a.classList.toggle('is-current', isCurrent);
+      if (isCurrent) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  function announcePage(page, idx){
+    if (!announce) return;
+    announce.textContent = 'Sezione ' + (idx + 1) + ' di ' + PAGES.length + ': ' + PAGE_LABELS[page];
+  }
+
+  function focusHeading(pageEl){
+    const h = pageEl.querySelector('h1, h2');
+    if (!h) return;
+    const prevTabIndex = h.getAttribute('tabindex');
+    h.setAttribute('tabindex', '-1');
+    requestAnimationFrame(() => {
+      try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); }
+      h.addEventListener('blur', function once(){
+        if (prevTabIndex === null) h.removeAttribute('tabindex');
+        else h.setAttribute('tabindex', prevTabIndex);
+        h.removeEventListener('blur', once);
+      });
+    });
+  }
+
+  function activateReveals(pageEl){
+    pageEl.querySelectorAll('.reveal:not(.visible)').forEach(el => el.classList.add('visible'));
+  }
+
+  function scrollToAnchor(anchorId){
+    const el = document.getElementById(anchorId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function showPage(page, opts){
+    opts = opts || {};
+    if (!PAGES.includes(page)) page = 'inizio';
+    if (page === currentPage && !opts.force){
+      if (opts.anchor) scrollToAnchor(opts.anchor);
+      return;
+    }
+    const idx = PAGES.indexOf(page);
+    pageEls.forEach((el, p) => { el.classList.toggle('active', p === page); });
+    document.body.dataset.currentPage = page;
+    setCounter(idx);
+    setProgress(page);
+    setMenuCurrent(page);
+    document.title = "Storia dell'Intelligenza Artificiale — " + PAGE_LABELS[page];
+    announcePage(page, idx);
+
+    if (!opts.preserveScroll){
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    const pageEl = pageEls.get(page);
+    if (pageEl){
+      activateReveals(pageEl);
+      if (opts.anchor){
+        requestAnimationFrame(() => scrollToAnchor(opts.anchor));
+      }
+      if (opts.focus !== false) focusHeading(pageEl);
+    }
+    currentPage = page;
+  }
+
+  function syncFromHash(opts){
+    const t = parseTarget(location.hash);
+    showPage(t.page, Object.assign({ anchor: t.anchor }, opts || {}));
+  }
+
+  function navigateTo(page){
+    if (location.hash !== '#' + page){
+      history.pushState(null, '', '#' + page);
+    }
+    showPage(page);
+  }
+
+  // ===== MENU OVERLAY =====
+  function openMenu(){
+    if (!menuOverlay || !menuToggle) return;
+    lastFocused = document.activeElement;
+    menuOverlay.dataset.open = 'true';
+    menuOverlay.setAttribute('aria-hidden', 'false');
+    menuToggle.setAttribute('aria-expanded', 'true');
+    menuToggle.setAttribute('aria-label', 'Chiudi indice delle sezioni');
+    document.body.style.overflow = 'hidden';
+    if (menuList){
+      menuList.querySelectorAll('li').forEach((li, i) => {
+        li.style.animationDelay = (i * 40 + 80) + 'ms';
+      });
+    }
+    requestAnimationFrame(() => {
+      const firstLink = menuOverlay.querySelector('.menu-list a');
+      if (firstLink) firstLink.focus();
+    });
+  }
+
+  function closeMenu(opts){
+    opts = opts || {};
+    if (!menuOverlay || !menuToggle) return;
+    if (menuOverlay.dataset.open !== 'true') return;
+    menuOverlay.dataset.open = 'false';
+    menuOverlay.setAttribute('aria-hidden', 'true');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Apri indice delle sezioni');
+    document.body.style.overflow = '';
+    if (opts.restoreFocus !== false){
+      if (lastFocused && typeof lastFocused.focus === 'function'){
+        try { lastFocused.focus(); } catch (e) { menuToggle.focus(); }
+      } else {
+        menuToggle.focus();
+      }
+    }
+  }
+
+  // ===== EVENTI =====
+  window.addEventListener('hashchange', () => syncFromHash());
+  window.addEventListener('popstate', () => syncFromHash());
+
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-target]');
+    if (!target) return;
+    const page = target.dataset.target;
+    if (!PAGES.includes(page)) return;
+    e.preventDefault();
+    if (location.hash !== '#' + page){
+      history.pushState(null, '', '#' + page);
+    }
+    const fromMenu = !!target.closest('#menu-overlay');
+    if (fromMenu) closeMenu({ restoreFocus: false });
+    showPage(page);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuOverlay && menuOverlay.dataset.open === 'true'){
+      closeMenu();
+      return;
+    }
+    const t = e.target;
+    const tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+    if (menuOverlay && menuOverlay.dataset.open === 'true') return;
+
+    if (e.key === 'ArrowRight'){
+      const i = PAGES.indexOf(currentPage);
+      if (i >= 0 && i < PAGES.length - 1){
+        e.preventDefault();
+        navigateTo(PAGES[i + 1]);
+      }
+    } else if (e.key === 'ArrowLeft'){
+      const i = PAGES.indexOf(currentPage);
+      if (i > 0){
+        e.preventDefault();
+        navigateTo(PAGES[i - 1]);
+      }
+    }
+  });
+
+  if (menuToggle){
+    menuToggle.addEventListener('click', () => {
+      if (menuOverlay && menuOverlay.dataset.open === 'true') closeMenu();
+      else openMenu();
+    });
+  }
+  if (menuClose){
+    menuClose.addEventListener('click', () => closeMenu());
+  }
+  if (menuOverlay){
+    menuOverlay.addEventListener('click', (e) => {
+      if (e.target === menuOverlay) closeMenu();
+    });
+    menuOverlay.addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      if (menuOverlay.dataset.open !== 'true') return;
+      const focusables = menuOverlay.querySelectorAll('a[href], button:not([disabled])');
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first){
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last){
+        e.preventDefault(); first.focus();
+      }
+    });
+  }
+
+  // Stato iniziale: pagina dall'hash o default 'inizio'
+  syncFromHash({ focus: false });
+  document.documentElement.classList.add('js-pages-ready');
+})();
+</script>
+
+</body>
+</html>

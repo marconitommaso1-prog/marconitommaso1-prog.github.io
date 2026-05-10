@@ -1,0 +1,11 @@
+name = "storiaai-eliza-proxy"
+main = "src/index.js"
+compatibility_date = "2026-05-10"
+
+[vars]
+# CORS uses origins only: scheme + host, no path.
+# Replace this with your GitHub Pages origin, for example:
+# ALLOWED_ORIGINS = "https://marco.github.io"
+ALLOWED_ORIGINS = "https://marconitommaso1-prog.github.io"
+GEMINI_MODEL = "gemini-2.5-flash-lite"
+ALLOW_FILE_ORIGIN = "false"
