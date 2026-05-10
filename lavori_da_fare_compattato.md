@@ -18,6 +18,11 @@ Questo memo riassume lo stato attuale del progetto e i lavori ancora aperti, con
   - creata copia pubblicabile `index.html` da `index (4).html`;
   - `index.html` e `index (4).html` hanno hash SHA256 identico;
   - parsing JS di `index.html` ok.
+- Pubblicazione GitHub Pages completata:
+  - repository pubblico: `https://github.com/marconitommaso1-prog/marconitommaso1-prog.github.io`;
+  - sito pubblico: `https://marconitommaso1-prog.github.io/`;
+  - branch Pages: `main`, path `/`;
+  - build Pages completata con `200 OK`.
 - Il Worker e' deployato su:
 
 ```text
@@ -109,6 +114,5 @@ File corretto:
 
 ## Prossimo Passo Consigliato
 
-1. Pubblicare `index.html` su GitHub Pages.
-2. Ritestare la chat direttamente dalla pagina GitHub Pages.
-3. Verificare Indietro/Avanti del browser tra hash diversi della mini-SPA.
+1. Provare manualmente la chat dal browser sulla pagina pubblicata.
+2. Verificare Indietro/Avanti del browser tra hash diversi della mini-SPA.
